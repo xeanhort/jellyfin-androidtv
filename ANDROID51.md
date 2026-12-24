@@ -21,6 +21,7 @@ official version: please don't report its problems to the Jellyfin project.
 - **Backgrounds:** the app asks the server for them in 1280 pixels at most. In 4K, a picture is bigger than the whole texture
   cache of Android 5, which sent it to the graphics chip again for every frame: the film grid went from 160-450 ms to 10 ms
   per frame in the emulator. They also fade in without a layer of their own.
+- **Language:** `jellyfin.language` in `gradle.properties`, for devices that don't offer it. Empty: the one of the device.
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
 
 ## Building

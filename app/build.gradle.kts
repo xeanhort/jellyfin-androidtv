@@ -18,6 +18,8 @@ android {
 		applicationId = namespace
 		versionName = project.getVersionName()
 		versionCode = getVersionCode(versionName!!)
+
+		buildConfigField("String", "LANGUAGE", "\"${getProperty("jellyfin.language").orEmpty()}\"")
 	}
 
 	buildFeatures {

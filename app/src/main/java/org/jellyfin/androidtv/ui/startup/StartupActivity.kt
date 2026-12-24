@@ -2,6 +2,7 @@ package org.jellyfin.androidtv.ui.startup
 
 import android.Manifest
 import android.app.SearchManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -45,6 +46,7 @@ import org.jellyfin.androidtv.ui.startup.fragment.SplashFragment
 import org.jellyfin.androidtv.ui.startup.fragment.StartupToolbarFragment
 import org.jellyfin.androidtv.util.applyTheme
 import org.jellyfin.androidtv.util.createBundle
+import org.jellyfin.androidtv.util.withAppLanguage
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
@@ -84,6 +86,8 @@ class StartupActivity : FragmentActivity() {
 			onPermissionsGranted()
 		}
 	}
+
+	override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		applyTheme()

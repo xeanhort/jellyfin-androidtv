@@ -1,7 +1,9 @@
 package org.jellyfin.androidtv.integration.dream
 
+import android.content.Context
 import android.service.dreams.DreamService
 import org.jellyfin.androidtv.integration.dream.composable.DreamHost
+import org.jellyfin.androidtv.util.withAppLanguage
 
 /**
  * An Android [DreamService] (screensaver) that shows TV series and movies from all libraries.
@@ -9,6 +11,8 @@ import org.jellyfin.androidtv.integration.dream.composable.DreamHost
  * default screensaver in the device settings.
  */
 class LibraryDreamService : DreamServiceCompat() {
+	override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
+
 	override fun onAttachedToWindow() {
 		super.onAttachedToWindow()
 

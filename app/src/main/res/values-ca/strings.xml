@@ -706,4 +706,7 @@
     <string name="bitstream_eac3">Bitstream Dolby Digital Plus</string>
     <string name="bitstream_dts">Bitstream Digital Theater System</string>
     <string name="bitstream_truehd">Bitstream Dolby TrueHD</string>
+    <string name="lbl_3d">3D</string>
+    <string name="tv_provider_enabled">Integra amb la pantalla d\'inici d\'Android TV</string>
+    <string name="tv_provider_enabled_description">Mostra els canals i les recomanacions de Jellyfin a la pantalla d\'inici d\'Android TV</string>
 </resources>
