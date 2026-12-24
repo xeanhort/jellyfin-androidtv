@@ -1,5 +1,6 @@
 package org.jellyfin.androidtv.ui.presentation
 
+import android.os.Build
 import android.view.KeyEvent
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -37,6 +38,7 @@ import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.constant.ImageType
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.base.Text
+import org.jellyfin.androidtv.ui.card.ClassicCardView
 import org.jellyfin.androidtv.ui.composable.AsyncImage
 import org.jellyfin.androidtv.ui.composable.item.ItemCard
 import org.jellyfin.androidtv.ui.composable.item.ItemCardBaseItemOverlay
@@ -66,6 +68,9 @@ class CardPresenter(
 	constructor() : this(true)
 
 	override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
+		// Up to Android 9 each ComposeView works out its place in the window on every frame, one parent at a time
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ClassicViewHolder(ClassicCardView(parent.context))
+
 		val view = ComposeView(parent.context).apply {
 			setParentCompositionContext(parent.findViewTreeCompositionContext())
 			setViewTreeLifecycleOwner(parent.findViewTreeLifecycleOwner())
@@ -82,6 +87,7 @@ class CardPresenter(
 	}
 
 	override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
+		if (viewHolder is ClassicViewHolder && item is BaseRowItem) return viewHolder.bind(item)
 		if (viewHolder !is CardViewHolder) return
 		if (item !is BaseRowItem) return
 
@@ -89,9 +95,19 @@ class CardPresenter(
 	}
 
 	override fun onUnbindViewHolder(viewHolder: ViewHolder) {
+		if (viewHolder is ClassicViewHolder) return viewHolder.card.unbind()
 		if (viewHolder !is CardViewHolder) return
 
 		viewHolder.unbind()
+	}
+
+	private inner class ClassicViewHolder(val card: ClassicCardView) : ViewHolder(card) {
+		fun bind(item: BaseRowItem) {
+			val config = item.getDisplayConfig(imageType, uniformAspect)
+			val aspectRatio = config.aspectRatio.takeIf { it >= 0.1f } ?: config.image?.aspectRatio?.takeIf { it >= 0.1f } ?: 1f
+			val height = if (item.staticHeight) staticHeight else if (aspectRatio > 1f) 130 else 150
+			card.bind(item, config, aspectRatio, height, config.overrideShowInfo ?: showInfo)
+		}
 	}
 
 	private inner class CardViewHolder(composeView: ComposeView) : ViewHolder(composeView) {
@@ -129,7 +145,7 @@ class CardPresenter(
 	}
 }
 
-private data class BaseRowItemDisplayConfig(
+internal data class BaseRowItemDisplayConfig(
 	val image: JellyfinImage?,
 	val iconRes: Int,
 	val aspectRatio: Float,
