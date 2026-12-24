@@ -14,6 +14,8 @@ include(":playback:media3:session")
 include(":preference")
 
 pluginManagement {
+	includeBuild("android51")
+
 	repositories {
 		gradlePluginPortal()
 		mavenCentral()

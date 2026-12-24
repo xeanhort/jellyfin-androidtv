@@ -1,0 +1,30 @@
+# Jellyfin for Android TV 0.20 on Android 5.1
+
+This branch is Jellyfin for Android TV 0.20.3 with changes to run on Android 5.1 (API 22), for the TV devices that can't
+be updated. The official app needs Android 6 since 0.20; its last version for Android 5 is 0.19.10. This is not an
+official version: please don't report its problems to the Jellyfin project.
+
+## What changes
+
+- **`android51/`**, a Gradle plugin, goes through every class of the app and its libraries while building. What only
+  exists since Android 6 is replaced with the classes in `app/src/main/java/org/jellyfin/androidtv/android51/`: with
+  `minSdk` 23 the libraries no longer check for it.
+- **Sound:** the FFmpeg library of 1.9.0 can't be loaded on Android 5.1, so the build takes the one of 1.8.0, which has the
+  same functions.
+- **Speed:** up to Android 9, Compose multiplies two whole matrices for each parent of each of its views on every frame.
+  In a grid, with a view per card, that was most of the work of the main thread. Now it adds the positions up, and the
+  cards are plain views (`ClassicCardView`) that look the same.
+- **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
+
+## Building
+
+`./gradlew assembleRelease`. On GitHub, "App / Build" does it for the branches called `release-*`.
+
+## Moving to a new version
+
+1. Merge its tag and change `jellyfin.version` in `gradle.properties`.
+2. Build it. If a library has a new `minSdk` the build says which: add it to `tools:overrideLibrary` in the manifest.
+3. `python3 android51/missing.py app.apk $ANDROID_HOME/platforms/android-37.0/data/api-versions.xml 22 23` lists what is
+   left of Android 6. In 0.20.3 there are 26 uses: some check the version, others are only for much newer versions, and
+   the rest already exist on Android 5.1 as hidden methods. Anything else goes to the lists in
+   `android51/src/main/kotlin/Android51.kt`, with its replacement.
