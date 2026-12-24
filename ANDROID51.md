@@ -25,6 +25,8 @@ official version: please don't report its problems to the Jellyfin project.
   ("parameter must be a descendant of this view"). The official app has it on every version of Android
   ([#6070](https://github.com/jellyfin/jellyfin-androidtv/issues/6070)).
 - **Language:** `jellyfin.language` in `gradle.properties`, for devices that don't offer it. Empty: the one of the device.
+- **Live TV:** Pluto TV, Samsung TV Plus and Rakuten TV have a row each. Their channels are those with a name that ends with
+  "· Pluto", "· Samsung" or "· Rakuten".
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
 
 ## Building

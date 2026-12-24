@@ -100,11 +100,10 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
                 //Fav Channels
                 mRows.add(new BrowseRowDef(getString(R.string.lbl_favorite_channels), BrowsingUtils.createLiveTVChannelsRequest(true)));
 
-                //Other Channels
-                mRows.add(new BrowseRowDef(getString(R.string.lbl_other_channels), BrowsingUtils.createLiveTVChannelsRequest(false)));
+                //Other Channels and Latest Recordings
+                BrowseViewFragmentHelperKt.getLiveTvRecordingsAndTimers(this, (recordings, timers, channels) -> {
+                    mRows.addAll(BrowseViewFragmentHelperKt.getLiveTvChannelRows(channels, getString(R.string.lbl_other_channels)));
 
-                //Latest Recordings
-                BrowseViewFragmentHelperKt.getLiveTvRecordingsAndTimers(this, (recordings, timers) -> {
                     List<BaseItemDto> nearTimers = new ArrayList<>();
                     LocalDateTime next24 = LocalDateTime.now().plusDays(1);
                     //Get scheduled items for next 24 hours

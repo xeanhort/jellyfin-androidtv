@@ -4,6 +4,7 @@ import org.jellyfin.androidtv.constant.ChangeTriggerType;
 import org.jellyfin.androidtv.constant.QueryType;
 import org.jellyfin.androidtv.data.querying.GetSeriesTimersRequest;
 import org.jellyfin.androidtv.data.querying.GetSpecialsRequest;
+import org.jellyfin.sdk.model.api.BaseItemDto;
 import org.jellyfin.sdk.model.api.request.GetAlbumArtistsRequest;
 import org.jellyfin.sdk.model.api.request.GetArtistsRequest;
 import org.jellyfin.sdk.model.api.request.GetItemsRequest;
@@ -14,6 +15,8 @@ import org.jellyfin.sdk.model.api.request.GetRecommendedProgramsRequest;
 import org.jellyfin.sdk.model.api.request.GetRecordingsRequest;
 import org.jellyfin.sdk.model.api.request.GetResumeItemsRequest;
 import org.jellyfin.sdk.model.api.request.GetSimilarItemsRequest;
+
+import java.util.List;
 
 public class BrowseRowDef {
     private String headerText;
@@ -30,6 +33,7 @@ public class BrowseRowDef {
     private GetAlbumArtistsRequest albumArtistsQuery;
     private GetResumeItemsRequest resumeQuery;
     private GetSpecialsRequest specialsQuery;
+    private List<BaseItemDto> items;
     private QueryType queryType;
 
     private int chunkSize = 0;
@@ -153,6 +157,12 @@ public class BrowseRowDef {
         this.queryType = QueryType.Specials;
     }
 
+    public BrowseRowDef(String header, List<BaseItemDto> items) {
+        headerText = header;
+        this.items = items;
+        this.queryType = QueryType.StaticItems;
+    }
+
     public int getChunkSize() {
         return chunkSize;
     }
@@ -199,6 +209,8 @@ public class BrowseRowDef {
     public GetResumeItemsRequest getResumeQuery() { return resumeQuery; }
 
     public GetSpecialsRequest getSpecialsQuery() { return specialsQuery; }
+
+    public List<BaseItemDto> getItems() { return items; }
 
     public ChangeTriggerType[] getChangeTriggers() {
         return changeTriggers;
