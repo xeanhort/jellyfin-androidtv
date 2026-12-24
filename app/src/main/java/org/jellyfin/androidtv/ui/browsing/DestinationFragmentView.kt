@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import android.util.AttributeSet
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.os.BundleCompat
 import androidx.core.os.ParcelCompat
@@ -148,11 +149,16 @@ class DestinationFragmentView @JvmOverloads constructor(
 			setCustomAnimations(R.anim.fade_in, R.anim.fade_out, R.anim.fade_in, R.anim.fade_out)
 
 			// Detach current fragment
-			fragmentManager.findFragmentByTag(FRAGMENT_TAG_CONTENT)?.let(::detach)
+			fragmentManager.findFragmentByTag(FRAGMENT_TAG_CONTENT)?.let { current ->
+				current.allowFocus(false)
+				detach(current)
+			}
 
 			// Attach or add next fragment
-			if (fragment.isDetached) attach(fragment)
-			else replace(container.id, fragment, FRAGMENT_TAG_CONTENT)
+			if (fragment.isDetached) {
+				fragment.allowFocus(true)
+				attach(fragment)
+			} else replace(container.id, fragment, FRAGMENT_TAG_CONTENT)
 		}
 
 		if (fragmentManager.isDestroyed) {
@@ -162,6 +168,14 @@ class DestinationFragmentView @JvmOverloads constructor(
 		} else {
 			transaction.commit()
 		}
+	}
+
+	/**
+	 * The view of a fragment is still there while it fades out, and it's used again if the fragment comes back before the end. In the
+	 * meantime it can't take the focus: Compose crashes on the next key when the view with the focus has been removed.
+	 */
+	private fun Fragment.allowFocus(allow: Boolean) {
+		(view as? ViewGroup)?.descendantFocusability = if (allow) FOCUS_BEFORE_DESCENDANTS else FOCUS_BLOCK_DESCENDANTS
 	}
 
 	override fun onSaveInstanceState(): Parcelable {

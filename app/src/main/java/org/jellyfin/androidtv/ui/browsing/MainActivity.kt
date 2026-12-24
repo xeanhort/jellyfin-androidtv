@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.fragment.app.Fragment
@@ -118,6 +119,24 @@ class MainActivity : FragmentActivity() {
 			Timber.i("MainActivity stopped")
 			sessionRepository.restoreSession(destroyOnly = true)
 		}
+	}
+
+	/**
+	 * Forget the focus when it's in a view that is no longer there, because Compose crashes looking for the next one.
+	 */
+	override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+		var view: View? = window.decorView
+		while (view is ViewGroup) {
+			val focused = view.focusedChild
+			if (focused != null && focused.parent !== view) {
+				Timber.w("The focus is in a removed view: $focused")
+				view.clearChildFocus(focused)
+				break
+			}
+			view = focused
+		}
+
+		return super.dispatchKeyEvent(event)
 	}
 
 	// Forward key events to fragments
