@@ -5,6 +5,7 @@ import org.jellyfin.androidtv.data.compat.VideoOptions
 import org.jellyfin.sdk.model.api.MediaSourceInfo
 import org.jellyfin.sdk.model.api.MediaStream
 import org.jellyfin.sdk.model.api.MediaStreamType
+import org.jellyfin.sdk.model.api.SubtitlePlaybackMode
 import java.util.Locale
 
 /**
@@ -52,8 +53,10 @@ class TrackLanguages(
 
 	/**
 	 * Sets the tracks in [options] that aren't set yet, when the server would choose others
+	 *
+	 * @param subtitleMode What the user has chosen for the subtitles. Only the smart mode depends on the language of the sound
 	 */
-	fun choose(options: VideoOptions, source: MediaSourceInfo) {
+	fun choose(options: VideoOptions, source: MediaSourceInfo, subtitleMode: SubtitlePlaybackMode?) {
 		val sounds = source.tracks(MediaStreamType.AUDIO)
 		val preferred = sounds.preferred()
 
@@ -61,6 +64,8 @@ class TrackLanguages(
 		if (options.audioStreamIndex == null && preferred.isNotEmpty() && preferred.none { it.index == source.defaultAudioStreamIndex }) {
 			options.audioStreamIndex = (preferred.firstOrNull { it.isDefault } ?: preferred.first()).index
 		}
+
+		if (subtitleMode != SubtitlePlaybackMode.SMART) return
 
 		val index = options.audioStreamIndex ?: source.defaultAudioStreamIndex
 		val code = sounds.firstOrNull { it.index == index }?.code

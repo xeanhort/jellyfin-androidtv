@@ -32,7 +32,9 @@ official version: please don't report its problems to the Jellyfin project.
   Now it does it once a week.
 - **Languages of the sound:** `jellyfin.sound` in `gradle.properties`, in order, as the server only admits one for each user. It's
   for what is played for the first time: after that, the server remembers the track. With the sound in one of the languages of
-  `jellyfin.understood`, only forced subtitles start by themselves.
+  `jellyfin.understood`, only forced subtitles start by themselves, if the user has the "smart" mode of the server.
+- **First report to the server:** it had the track that the player starts with, before the right one is set. As the server remembers
+  what it's told, a video left in its first seconds started in another language the next time.
 - **Next episode:** the language of the sound, and having no subtitles, only go on in it if they were chosen by hand. In the official
   app they always do, also in the next film, so an episode without subtitles took the forced ones away from the one after it.
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.

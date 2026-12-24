@@ -8,6 +8,7 @@ import org.jellyfin.androidtv.data.compat.VideoOptions
 import org.jellyfin.sdk.model.api.MediaSourceInfo
 import org.jellyfin.sdk.model.api.MediaStream
 import org.jellyfin.sdk.model.api.MediaStreamType
+import org.jellyfin.sdk.model.api.SubtitlePlaybackMode
 
 class TrackLanguagesTests : FunSpec({
 	val languages = TrackLanguages(listOf("cat", "spa", "eng"), listOf("cat", "spa", "und"))
@@ -31,10 +32,15 @@ class TrackLanguagesTests : FunSpec({
 		every { defaultSubtitleStreamIndex } returns subtitles
 	}
 
-	fun TrackLanguages.chosen(source: MediaSourceInfo, sound: Int? = null, subtitles: Int? = null) = VideoOptions().run {
+	fun TrackLanguages.chosen(
+		source: MediaSourceInfo,
+		sound: Int? = null,
+		subtitles: Int? = null,
+		mode: SubtitlePlaybackMode? = SubtitlePlaybackMode.SMART,
+	) = VideoOptions().run {
 		audioStreamIndex = sound
 		subtitleStreamIndex = subtitles
-		choose(this, source)
+		choose(this, source, mode)
 		audioStreamIndex to subtitleStreamIndex
 	}
 
@@ -83,6 +89,13 @@ class TrackLanguagesTests : FunSpec({
 		languages.chosen(source(sound(1, "eng"), subtitles(2, "spa"), sound = 1, subtitles = 2)) shouldBe (null to null)
 		languages.chosen(source(sound(1, "spa"), subtitles(2, "spa", forced = true), sound = 1, subtitles = 2)) shouldBe (null to null)
 		languages.chosen(source(sound(1, "cat"), subtitles(2, "spa"), sound = 1, subtitles = -1)) shouldBe (null to null)
+	}
+
+	test("only the smart mode of the subtitles changes with the sound") {
+		val source = source(sound(1, "eng"), sound(2, "cat"), subtitles(3, "spa"), sound = 1, subtitles = 3)
+		languages.chosen(source) shouldBe (2 to -1)
+		SubtitlePlaybackMode.entries.filter { it != SubtitlePlaybackMode.SMART }.forEach { languages.chosen(source, mode = it) shouldBe (2 to null) }
+		languages.chosen(source, mode = null) shouldBe (2 to null)
 	}
 
 	test("tracks that are already set stay") {

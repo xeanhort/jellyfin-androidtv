@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.jellyfin.androidtv.R;
+import org.jellyfin.androidtv.auth.repository.UserRepository;
 import org.jellyfin.androidtv.data.compat.PlaybackException;
 import org.jellyfin.androidtv.data.compat.StreamInfo;
 import org.jellyfin.androidtv.data.compat.VideoOptions;
@@ -42,6 +43,8 @@ import org.jellyfin.sdk.model.api.MediaStream;
 import org.jellyfin.sdk.model.api.MediaStreamType;
 import org.jellyfin.sdk.model.api.PlayMethod;
 import org.jellyfin.sdk.model.api.SubtitleDeliveryMethod;
+import org.jellyfin.sdk.model.api.SubtitlePlaybackMode;
+import org.jellyfin.sdk.model.api.UserDto;
 import org.jellyfin.sdk.model.serializer.UUIDSerializerKt;
 import org.koin.java.KoinJavaComponent;
 
@@ -68,6 +71,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private Lazy<ApiClient> api = inject(ApiClient.class);
     private Lazy<DataRefreshService> dataRefreshService = inject(DataRefreshService.class);
     private Lazy<ReportingHelper> reportingHelper = inject(ReportingHelper.class);
+    private Lazy<UserRepository> userRepository = inject(UserRepository.class);
     private final Lazy<InteractionTrackerViewModel> lazyInteractionTracker = inject(InteractionTrackerViewModel.class);
 
     List<BaseItemDto> mItems;
@@ -548,7 +552,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
             // The server remembers the tracks of what has been played before
             boolean isPlayedBefore = mSeekPosition > 0 || (item.getUserData() != null && item.getUserData().getLastPlayedDate() != null);
-            if (!isPlayedBefore) TrackLanguages.getInstance().choose(internalOptions, currentMediaSource);
+            if (!isPlayedBefore) {
+                UserDto user = userRepository.getValue().getCurrentUser().getValue();
+                SubtitlePlaybackMode subtitleMode = user == null || user.getConfiguration() == null ? null : user.getConfiguration().getSubtitleMode();
+                TrackLanguages.getInstance().choose(internalOptions, currentMediaSource, subtitleMode);
+            }
         }
         DeviceProfile internalProfile = DeviceProfileKt.createDeviceProfile(
                 mFragment.getContext(),
