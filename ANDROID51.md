@@ -18,6 +18,9 @@ official version: please don't report its problems to the Jellyfin project.
 - **Speed:** up to Android 9, Compose multiplies two whole matrices for each parent of each of its views on every frame.
   In a grid, with a view per card, that was most of the work of the main thread. Now it adds the positions up, and the
   cards are plain views (`ClassicCardView`) that look the same.
+- **Backgrounds:** the app asks the server for them in 1280 pixels at most. In 4K, a picture is bigger than the whole texture
+  cache of Android 5, which sent it to the graphics chip again for every frame: the film grid went from 160-450 ms to 10 ms
+  per frame in the emulator. They also fade in without a layer of their own.
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
 
 ## Building

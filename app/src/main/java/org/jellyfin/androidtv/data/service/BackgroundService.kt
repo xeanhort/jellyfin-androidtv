@@ -38,6 +38,10 @@ class BackgroundService(
 	companion object {
 		val SLIDESHOW_DURATION = 30.seconds
 		val TRANSITION_DURATION = 800.milliseconds
+
+		// Servers often have them in 4K: 32 MB each. Android 5 doesn't keep textures bigger than its cache (24 MB by default):
+		// it would send the whole picture to the graphics chip again for every frame.
+		const val MAX_WIDTH = 1280
 	}
 
 	// Async
@@ -71,7 +75,7 @@ class BackgroundService(
 
 		// Get all backdrop urls
 		val backdropUrls = (baseItem.itemBackdropImages + baseItem.parentBackdropImages)
-			.map { it.getUrl(api) }
+			.map { it.getUrl(api, maxWidth = MAX_WIDTH) }
 			.toSet()
 
 		loadBackgrounds(backdropUrls)

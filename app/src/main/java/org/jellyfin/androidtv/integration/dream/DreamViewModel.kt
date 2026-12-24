@@ -136,7 +136,7 @@ class DreamViewModel(
 
 	private suspend fun BaseItemDto.asLibraryShowcase(): DreamContent.LibraryShowcase? = withContext(Dispatchers.IO) {
 		val logoUrl = itemImages[ImageType.LOGO]?.getUrl(api)
-		val backdropUrl = itemBackdropImages.randomOrNull()?.getUrl(api)
+		val backdropUrl = itemBackdropImages.randomOrNull()?.getUrl(api, maxWidth = context.resources.displayMetrics.widthPixels)
 
 		// Require a backdrop
 		if (backdropUrl == null) return@withContext null
