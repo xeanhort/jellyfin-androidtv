@@ -38,7 +38,8 @@ public final class AudioTrackBuilder {
 	}
 
 	public AudioTrack build() {
-		AudioTrack track = new AudioTrack(attributes, format, size, mode, session);
+		boolean dolby = format.getEncoding() == AudioFormat.ENCODING_AC3 || format.getEncoding() == AudioFormat.ENCODING_E_AC3;
+		AudioTrack track = dolby ? new DolbyTrack(attributes, format, size, mode, session) : new AudioTrack(attributes, format, size, mode, session);
 		int channels = Integer.bitCount(format.getChannelMask());
 		int sample;
 		switch (format.getEncoding()) {

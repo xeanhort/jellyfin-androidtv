@@ -11,6 +11,10 @@ official version: please don't report its problems to the Jellyfin project.
   `minSdk` 23 the libraries no longer check for it.
 - **Sound:** the FFmpeg library of 1.9.0 can't be loaded on Android 5.1, so the build takes the one of 1.8.0, which has the
   same functions.
+- **Dolby sound sent to the television without decoding:** Android 5 plays on while it is paused, starts counting from zero
+  again after that and gives wrong times. Media3 1.8.0 worked around it, 1.11.2 no longer does: `DolbyTrack` does it now.
+  As it takes no sound until it plays, the player no longer waits for that to start (`soundReady`).
+- **Decoders:** what Media3 only does on Android 6 because of its faulty decoders is done on Android 5.1 too.
 - **Speed:** up to Android 9, Compose multiplies two whole matrices for each parent of each of its views on every frame.
   In a grid, with a view per card, that was most of the work of the main thread. Now it adds the positions up, and the
   cards are plain views (`ClassicCardView`) that look the same.

@@ -87,8 +87,16 @@ abstract class Android51 : AsmClassVisitorFactory<InstrumentationParameters.None
 		next: ClassVisitor,
 		private val parents: (String) -> List<String>,
 	) : ClassVisitor(api, next) {
+		private var soundReady = className !in SOUND
+
+		override fun visitEnd() {
+			check(soundReady) { "Media3 has changed: $className" }
+			super.visitEnd()
+		}
+
 		override fun visitMethod(access: Int, name: String, descriptor: String, signature: String?, exceptions: Array<out String>?): MethodVisitor? {
 			val next = super.visitMethod(access, name, descriptor, signature, exceptions) ?: return null
+			val method = name
 
 			// The decoders can't move to another surface: start them again instead, as Media3 did for Android 5
 			if (className == "androidx.media3.exoplayer.video.MediaCodecVideoRenderer" && name == "codecNeedsSetOutputSurfaceWorkaround") {
@@ -132,11 +140,21 @@ abstract class Android51 : AsmClassVisitorFactory<InstrumentationParameters.None
 						opcode == Opcodes.INVOKESTATIC -> super.visitMethodInsn(Opcodes.INVOKESTATIC, OURS + "Android51", name, descriptor, false)
 						else -> super.visitMethodInsn(Opcodes.INVOKESTATIC, OURS + "Android51", name, "(L$base;" + descriptor.substring(1), false)
 					}
+					// Dolby sound can only be written while it plays: see DolbyTrack
+					if (className in SOUND && method == "isReady" && name == "hasPendingData") {
+						super.visitVarInsn(Opcodes.ALOAD, 0)
+						super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, className.replace('.', '/'), "isReadyForDecoding", "()Z", false)
+						super.visitMethodInsn(Opcodes.INVOKESTATIC, OURS + "Android51", "soundReady", "(ZZ)Z", false)
+						soundReady = true
+					}
 				}
 
 				override fun visitFieldInsn(opcode: Int, owner: String, name: String, descriptor: String) {
 					when {
 						owner == "android/view/accessibility/AccessibilityNodeInfo\$AccessibilityAction" && name in ACTIONS -> super.visitInsn(Opcodes.ACONST_NULL)
+						// Media3 has kept its cures for Android 5's decoders, but only applies them on Android 6
+						owner == "android/os/Build\$VERSION" && name == "SDK_INT" && className.startsWith("androidx.media3.") ->
+							super.visitMethodInsn(Opcodes.INVOKESTATIC, OURS + "Android51", "media3Version", "()I", false)
 						owner == "android/view/WindowManager\$LayoutParams" && name == "preferredDisplayModeId" -> when (opcode) {
 							Opcodes.PUTFIELD -> super.visitInsn(Opcodes.POP2)
 							else -> {
@@ -153,6 +171,8 @@ abstract class Android51 : AsmClassVisitorFactory<InstrumentationParameters.None
 
 	private companion object {
 		const val OURS = "org/jellyfin/androidtv/android51/"
+
+		val SOUND = setOf("androidx.media3.exoplayer.audio.MediaCodecAudioRenderer", "androidx.media3.exoplayer.audio.DecoderAudioRenderer")
 
 		/** Missing classes, and the one of ours that does their job. */
 		val CLASSES = mapOf(

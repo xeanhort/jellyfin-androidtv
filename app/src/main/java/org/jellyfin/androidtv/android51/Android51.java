@@ -22,6 +22,7 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -270,6 +271,15 @@ public final class Android51 {
 
 	public static boolean isStreamMute(AudioManager manager, int stream) {
 		return manager.getStreamVolume(stream) == 0;
+	}
+
+	public static int media3Version() {
+		return Math.max(Build.VERSION.SDK_INT, Build.VERSION_CODES.M);
+	}
+
+	/** Media3 asks for sound already written before it starts. What it asked for until 1.8 is enough if there can't be any. */
+	public static boolean soundReady(boolean written, boolean rendererReady) {
+		return written || (rendererReady && DolbyTrack.waiting());
 	}
 
 	public static int getBufferSizeInFrames(AudioTrack track) {
