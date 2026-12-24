@@ -8,6 +8,8 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Suppress("DEPRECATION")
 val Context.locale: Locale
@@ -38,13 +40,13 @@ fun Context.getTimeFormatter(
  * "in 3 hours" or "3 hours ago". The system's text ([android.text.format.DateUtils]) doesn't exist in all the languages on Android 5.
  */
 fun Context.getRelativeTime(time: LocalDateTime): String {
-	val difference = Duration.between(LocalDateTime.now(), time)
-	val length = difference.abs()
+	val minutes = Duration.between(LocalDateTime.now(), time).toMinutes()
+	val length = abs(minutes).toInt()
 	val text = when {
-		length.toHours() < 1 -> getQuantityString(R.plurals.minutes, length.toMinutes().toInt())
-		length.toDays() < 1 -> getQuantityString(R.plurals.hours, length.toHours().toInt())
-		else -> getQuantityString(R.plurals.days, length.toDays().toInt())
+		length < 60 -> getQuantityString(R.plurals.minutes, length)
+		length < 24 * 60 -> getQuantityString(R.plurals.hours, (length / 60f).roundToInt())
+		else -> getQuantityString(R.plurals.days, (length / 60f / 24f).roundToInt())
 	}
 
-	return getString(if (difference.isNegative) R.string.time_ago else R.string.time_ahead, text)
+	return getString(if (minutes < 0) R.string.time_ago else R.string.time_ahead, text)
 }

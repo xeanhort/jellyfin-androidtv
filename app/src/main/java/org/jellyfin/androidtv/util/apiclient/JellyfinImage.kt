@@ -73,19 +73,11 @@ val UserDto.primaryImage
 
 // BaseItemDto
 
-private val liveTvKinds = setOf(
-	BaseItemKind.TV_CHANNEL,
-	BaseItemKind.LIVE_TV_CHANNEL,
-	BaseItemKind.PROGRAM,
-	BaseItemKind.TV_PROGRAM,
-	BaseItemKind.LIVE_TV_PROGRAM,
-)
-
 /**
- * The server saves the pictures of live TV again when it refreshes the guide, and that changes their tags. With the week as their tag,
- * the app doesn't download them again every time.
+ * The server saves the logos of the channels again each time it refreshes the guide, and that changes their tags. With the week as
+ * their tag, the app doesn't download them again every time.
  */
-private val liveTvTag get() = "week-${LocalDate.now().toEpochDay() / 7}"
+private val channelLogoTag get() = "week-${LocalDate.now().toEpochDay() / 7}"
 
 val BaseItemDto.itemImages
 	get() = imageTags?.mapValues { (type, tag) ->
@@ -93,7 +85,7 @@ val BaseItemDto.itemImages
 			item = id,
 			source = JellyfinImageSource.ITEM,
 			type = type,
-			tag = if (this.type in liveTvKinds) liveTvTag else tag,
+			tag = if (this.type == BaseItemKind.TV_CHANNEL || this.type == BaseItemKind.LIVE_TV_CHANNEL) channelLogoTag else tag,
 			blurHash = imageBlurHashes?.get(type)?.get(tag),
 			aspectRatio = if (type == ImageType.PRIMARY) primaryImageAspectRatio?.toFloat() else null,
 			index = null,
@@ -172,7 +164,7 @@ val BaseItemDto.channelPrimaryImage
 				item = channelId,
 				source = JellyfinImageSource.CHANNEL,
 				type = ImageType.PRIMARY,
-				tag = liveTvTag,
+				tag = channelLogoTag,
 				blurHash = imageBlurHashes?.get(ImageType.PRIMARY)?.get(channelPrimaryImageTag),
 				aspectRatio = null,
 				index = null,

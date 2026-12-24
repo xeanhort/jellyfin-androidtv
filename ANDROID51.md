@@ -28,7 +28,7 @@ official version: please don't report its problems to the Jellyfin project.
 - **Texts of the guide:** they were always in English. Also the times: with 24 hours if the language uses them, and the time left for a program, which was wrong outside UTC.
 - **Live TV:** Pluto TV, Samsung TV Plus and Rakuten TV have a row each. Their channels are those with a name that ends with
   "· Pluto", "· Samsung" or "· Rakuten".
-- **Pictures of live TV:** the server gives them a new tag every time it refreshes the guide, so the app downloaded them all again.
+- **Logos of the channels:** the server gives them a new tag every time it refreshes the guide, so the app downloaded them all again.
   Now it does it once a week.
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
 
