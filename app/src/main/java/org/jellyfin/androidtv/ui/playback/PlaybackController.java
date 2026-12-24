@@ -1231,7 +1231,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     public void onPrepared() {
         if (mCurrentStreamInfo == null) return;
 
-        if (mPlaybackState == PlaybackState.BUFFERING) {
+        boolean isStarting = mPlaybackState == PlaybackState.BUFFERING;
+        if (isStarting) {
             if (mFragment != null) {
                 mFragment.setFadingEnabled(true);
                 mFragment.leanbackOverlayFragment.setShouldShowOverlay(false);
@@ -1240,7 +1241,6 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             mPlaybackState = PlaybackState.PLAYING;
             interactionTracker.notifyStart(getCurrentlyPlayingItem());
             mCurrentTranscodeStartTime = mCurrentStreamInfo.getPlayMethod() == PlayMethod.TRANSCODE ? Instant.now().toEpochMilli() : 0;
-            startReportLoop();
         }
 
         Timber.i("Play method: %s", mCurrentStreamInfo.getPlayMethod() == PlayMethod.TRANSCODE ? "Trans" : "Direct");
@@ -1269,6 +1269,10 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             }
             switchAudioStream(eligibleAudioTrack);
         }
+
+        // The server remembers the tracks of each report, so the first one has to wait for them.
+        // Setting them may have started the playback again, and then it's reported the next time
+        if (isStarting && mPlaybackState == PlaybackState.PLAYING) startReportLoop();
     }
 
     @Override

@@ -40,7 +40,8 @@ class ReportingHelper(
 			liveStreamId = streamInfo.mediaSource?.liveStreamId,
 			playSessionId = streamInfo.playSessionId,
 			playMethod = streamInfo.playMethod,
-			audioStreamIndex = playbackController?.audioStreamIndex,
+			// The player hasn't got any track yet, and the server remembers the one that it's told
+			audioStreamIndex = streamInfo.mediaSource?.defaultAudioStreamIndex ?: playbackController?.audioStreamIndex,
 			subtitleStreamIndex = playbackController?.subtitleStreamIndex,
 			isMuted = false,
 			repeatMode = RepeatMode.REPEAT_NONE,
