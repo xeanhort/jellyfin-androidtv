@@ -143,7 +143,7 @@
     <string name="lbl_begin_padding">S\'està iniciant el \"padding\"</string>
     <string name="msg_will_record">Enregistrarà</string>
     <string name="msg_recording_now">Enregistrament en curs</string>
-    <string name="lbl_tune_to_channel">Sintonitza el canal</string>
+    <string name="lbl_tune_to_channel">Mira el canal</string>
     <string name="lbl_on">a</string>
     <string name="lbl_tomorrow">Demà</string>
     <string name="lbl_today">Avui</string>
@@ -189,6 +189,10 @@
     <string name="lbl_premieres">Estrenes</string>
     <string name="lbl_new_episodes">Episodis nous</string>
     <string name="lbl_new_only">Només novetats</string>
+    <string name="guide_status_all">Tots els programes de les pròximes %1$d hores</string>
+    <string name="guide_status_filtered">Només canals amb: %1$s (pròximes %2$d hores)</string>
+    <string name="time_ahead">d\'aquí a %1$s</string>
+    <string name="time_ago">fa %1$s</string>
     <string name="lbl_news">Notícies</string>
     <string name="lbl_tv_filter_status">per les pròximes %1$d hores</string>
     <string name="lbl_tv_channel_status">%1$d de %2$d canals</string>
@@ -207,7 +211,7 @@
     <string name="lbl_guest_stars">Estrelles convidades</string>
     <string name="lbl_on_schedule">Programat</string>
     <string name="lbl_at_any_time">A qualsevol hora</string>
-    <string name="lbl_series_recordings">Enregistraments de sèries</string>
+    <string name="lbl_series_recordings">Gravació de sèries</string>
     <string name="lbl_save">Desa</string>
     <string name="msg_settings_updated">S\'han actualitzat les preferències</string>
     <string name="lbl_series_settings">Preferències de sèries</string>

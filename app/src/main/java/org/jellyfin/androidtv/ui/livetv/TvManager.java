@@ -2,7 +2,6 @@ package org.jellyfin.androidtv.ui.livetv;
 
 import android.content.Context;
 import android.graphics.Typeface;
-import android.text.format.DateUtils;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -25,10 +24,8 @@ import org.jellyfin.androidtv.util.apiclient.EmptyResponse;
 import org.jellyfin.sdk.model.api.BaseItemDto;
 import org.koin.java.KoinJavaComponent;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -192,10 +189,10 @@ public class TvManager {
         TextView datetime = new TextView(context);
         datetime.setText(new StringBuilder()
                 .append(TimeUtils.getFriendlyDate(context, local))
-                .append(" @ ")
+                .append(", ")
                 .append(DateTimeExtensionsKt.getTimeFormatter(context).format(local))
                 .append(" (")
-                .append(DateUtils.getRelativeTimeSpanString(local.toInstant(ZoneOffset.UTC).toEpochMilli(), Instant.now().toEpochMilli(), 0))
+                .append(DateTimeExtensionsKt.getRelativeTime(context, local))
                 .append(")")
         );
         timelineRow.addView(datetime);

@@ -6,7 +6,6 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.text.format.DateUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,9 +31,7 @@ import org.jellyfin.sdk.model.api.BaseItemDto;
 import org.jellyfin.sdk.model.api.SeriesTimerInfoDto;
 import org.jellyfin.sdk.model.api.TimerInfoDto;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.UUID;
@@ -242,10 +239,10 @@ public class RecordPopup {
         TextView datetime = new TextView(mContext);
         datetime.setText(new StringBuilder()
                 .append(TimeUtils.getFriendlyDate(context, local))
-                .append(" @ ")
+                .append(", ")
                 .append(DateTimeExtensionsKt.getTimeFormatter(mContext).format(local))
                 .append(" (")
-                .append(DateUtils.getRelativeTimeSpanString(local.toInstant(ZoneOffset.UTC).toEpochMilli(), Instant.now().toEpochMilli(), 0))
+                .append(DateTimeExtensionsKt.getRelativeTime(mContext, local))
                 .append(")")
         );
         timelineRow.addView(datetime);

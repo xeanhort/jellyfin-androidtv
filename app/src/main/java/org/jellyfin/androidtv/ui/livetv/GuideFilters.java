@@ -2,11 +2,16 @@ package org.jellyfin.androidtv.ui.livetv;
 
 import static org.koin.java.KoinJavaComponent.inject;
 
-import androidx.annotation.NonNull;
+import android.content.Context;
+import android.text.TextUtils;
 
+import org.jellyfin.androidtv.R;
 import org.jellyfin.androidtv.preference.SystemPreferences;
 import org.jellyfin.androidtv.util.Utils;
 import org.jellyfin.sdk.model.api.BaseItemDto;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import kotlin.Lazy;
 
@@ -58,25 +63,19 @@ public class GuideFilters {
         setPremiere(false);
     }
 
-    @NonNull
-    @Override
-    public String toString() {
-        return any() ? "Content filtered. Showing channels with " + getFilterString() : "Showing all programs ";
+    public String getStatus(Context context, int hours) {
+        if (!any()) return context.getString(R.string.guide_status_all, hours);
+
+        List<String> shown = new ArrayList<>();
+        if (movies) shown.add(context.getString(R.string.lbl_movies));
+        if (news) shown.add(context.getString(R.string.lbl_news));
+        if (sports) shown.add(context.getString(R.string.lbl_sports));
+        if (series) shown.add(context.getString(R.string.lbl_series));
+        if (kids) shown.add(context.getString(R.string.lbl_kids));
+        if (premiere) shown.add(context.getString(R.string.lbl_new_only));
+
+        return context.getString(R.string.guide_status_filtered, TextUtils.join(", ", shown), hours);
     }
-
-    private String getFilterString() {
-        String filterString = "";
-        if (movies) filterString += "movies";
-        if (news) filterString += getSeparator(filterString) + "news";
-        if (sports) filterString += getSeparator(filterString) + "sports";
-        if (series) filterString += getSeparator(filterString) + "series";
-        if (kids) filterString += getSeparator(filterString) + "kids";
-        if (premiere) filterString += getSeparator(filterString) + "ONLY new";
-
-        return filterString;
-    }
-
-    private String getSeparator(String original) {return !original.isEmpty() ? ", " : "";}
 
     public boolean isMovies() {
         return movies;

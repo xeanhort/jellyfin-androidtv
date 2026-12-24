@@ -267,6 +267,10 @@
     <string name="lbl_song_title">Song title</string>
     <string name="lbl_tv_channel_status">%1$d of %2$d channels</string>
     <string name="lbl_tv_filter_status"> for next %1$d hours</string>
+    <string name="guide_status_all">All programs of the next %1$d hours</string>
+    <string name="guide_status_filtered">Only channels with: %1$s (next %2$d hours)</string>
+    <string name="time_ahead">in %1$s</string>
+    <string name="time_ago">%1$s ago</string>
     <string name="lbl_news">News</string>
     <string name="lbl_new_only">New only</string>
     <string name="lbl_subtitle_delay">Subtitle delay</string>
