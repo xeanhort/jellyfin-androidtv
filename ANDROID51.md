@@ -30,7 +30,13 @@ official version: please don't report its problems to the Jellyfin project.
   "· Pluto", "· Samsung" or "· Rakuten".
 - **Logos of the channels:** the server gives them a new tag every time it refreshes the guide, so the app downloaded them all again.
   Now it does it once a week.
+- **Languages of the sound:** `jellyfin.sound` in `gradle.properties`, in order, as the server only admits one for each user. It's
+  for what is played for the first time: after that, the server remembers the track. With the sound in one of the languages of
+  `jellyfin.understood`, only forced subtitles start by themselves.
+- **Next episode:** the language of the sound, and having no subtitles, only go on in it if they were chosen by hand. In the official
+  app they always do, also in the next film, so an episode without subtitles took the forced ones away from the one after it.
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
+- **Number of the build:** `jellyfin.revision`, at the end of the version ("0.20.3-4"), to know which one a device has.
 
 ## Building
 

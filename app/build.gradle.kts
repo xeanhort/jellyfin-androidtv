@@ -20,6 +20,8 @@ android {
 		versionCode = getVersionCode(versionName!!)
 
 		buildConfigField("String", "LANGUAGE", "\"${getProperty("jellyfin.language").orEmpty()}\"")
+		buildConfigField("String", "SOUND_LANGUAGES", "\"${getProperty("jellyfin.sound").orEmpty()}\"")
+		buildConfigField("String", "UNDERSTOOD_LANGUAGES", "\"${getProperty("jellyfin.understood").orEmpty()}\"")
 	}
 
 	buildFeatures {
@@ -57,6 +59,7 @@ android {
 	buildTypes {
 		release {
 			applicationIdSuffix = ".compat51"
+			versionNameSuffix = getProperty("jellyfin.revision")?.let { "-$it" }
 			isMinifyEnabled = true
 			isShrinkResources = true
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

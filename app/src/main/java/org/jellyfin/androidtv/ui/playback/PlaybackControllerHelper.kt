@@ -62,12 +62,14 @@ fun PlaybackController.setSubtitleIndex(index: Int, force: Boolean = false) {
 
 	// Save subtitle language preference for restoration after NextUp screen
 	val videoQueueManager by fragment.inject<VideoQueueManager>()
-	if (index == -1) {
+	val newStream = currentMediaSource.mediaStreams?.firstOrNull { it.type == MediaStreamType.SUBTITLE && it.index == index }
+	if (force && newStream?.isForced != false) {
+		// Playback starting with only forced subtitles, or none, isn't a preference: the next episode may have forced ones
+	} else if (index == -1) {
 		// Use empty string to indicate "subtitles explicitly disabled" vs null meaning "no preference"
 		videoQueueManager.setLastPlayedSubtitleLanguageIsoCode("")
 	} else {
-		val stream = currentMediaSource.mediaStreams?.firstOrNull { it.type == MediaStreamType.SUBTITLE && it.index == index }
-		videoQueueManager.setLastPlayedSubtitleLanguageIsoCode(stream?.language)
+		videoQueueManager.setLastPlayedSubtitleLanguageIsoCode(newStream?.language)
 	}
 
 	// Disable subtitles
@@ -97,7 +99,7 @@ fun PlaybackController.setSubtitleIndex(index: Int, force: Boolean = false) {
 		val stream = mediaSource.mediaStreams?.firstOrNull { it.type == MediaStreamType.SUBTITLE && it.index == index }
 		if (stream == null) {
 			Timber.w("Failed to find correct media stream")
-			return setSubtitleIndex(-1)
+			return setSubtitleIndex(-1, force)
 		}
 
 		when {
@@ -139,7 +141,7 @@ fun PlaybackController.setSubtitleIndex(index: Int, force: Boolean = false) {
 
 					if (localIndex == null) {
 						Timber.w("Failed to find local subtitle index")
-						return setSubtitleIndex(-1)
+						return setSubtitleIndex(-1, force)
 					}
 
 					mVideoManager.mExoPlayer.currentTracks.groups
@@ -150,7 +152,7 @@ fun PlaybackController.setSubtitleIndex(index: Int, force: Boolean = false) {
 
 				if (group == null) {
 					Timber.w("Failed to find correct subtitle group for method ${stream.deliveryMethod}")
-					return setSubtitleIndex(-1)
+					return setSubtitleIndex(-1, force)
 				}
 
 				Timber.i("Enabling subtitle group $index via method ${stream.deliveryMethod}")
@@ -166,7 +168,7 @@ fun PlaybackController.setSubtitleIndex(index: Int, force: Boolean = false) {
 
 			stream.deliveryMethod == SubtitleDeliveryMethod.DROP || stream.deliveryMethod == null -> {
 				Timber.i("Dropping subtitles")
-				setSubtitleIndex(-1)
+				setSubtitleIndex(-1, force)
 			}
 		}
 	}

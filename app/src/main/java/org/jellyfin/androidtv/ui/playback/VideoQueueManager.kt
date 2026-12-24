@@ -11,6 +11,10 @@ class VideoQueueManager {
 	fun setCurrentVideoQueue(items: List<BaseItemDto>?) {
 		if (items.isNullOrEmpty()) return clearVideoQueue()
 
+		// The languages chosen for a series are only for its episodes
+		val seriesId = _currentVideoQueue.getOrNull(_currentMediaPosition)?.seriesId
+		if (seriesId == null || items.first().seriesId != seriesId) clearVideoQueue()
+
 		_currentVideoQueue = items.toMutableList()
 		_currentMediaPosition = 0
 	}
@@ -29,7 +33,7 @@ class VideoQueueManager {
 		return _lastPlayedAudioLanguageIsoCode
 	}
 
-	fun setLastPlayedAudioLanguageIsoCode(isoCode: String) {
+	fun setLastPlayedAudioLanguageIsoCode(isoCode: String?) {
 		_lastPlayedAudioLanguageIsoCode = isoCode
 	}
 

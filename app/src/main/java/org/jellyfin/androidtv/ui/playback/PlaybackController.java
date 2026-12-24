@@ -522,9 +522,13 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         internalOptions.setAlwaysBurnInSubtitleWhenTranscoding(userPreferences.getValue().get(UserPreferences.Companion.getSubtitlesBurnDuringTranscode()));
         if (playbackRetries > 0 || (isLiveTv && !directStreamLiveTv)) internalOptions.setEnableDirectPlay(false);
         if (playbackRetries > 1) internalOptions.setEnableDirectStream(false);
-        if (mCurrentOptions != null) {
-            internalOptions.setSubtitleStreamIndex(mCurrentOptions.getSubtitleStreamIndex());
+        // In another item the tracks have other numbers. Subtitles that were chosen by hand are looked for in startItem
+        boolean isSameItem = mCurrentOptions != null && item.getId().equals(mCurrentOptions.getItemId());
+        if (isSameItem) {
             internalOptions.setAudioStreamIndex(mCurrentOptions.getAudioStreamIndex());
+        }
+        if (isSameItem || (mCurrentOptions != null && videoQueueManager.getValue().getLastPlayedSubtitleLanguageIsoCode() != null)) {
+            internalOptions.setSubtitleStreamIndex(mCurrentOptions.getSubtitleStreamIndex());
         }
         if (forcedSubtitleIndex != null) {
             internalOptions.setSubtitleStreamIndex(forcedSubtitleIndex);
@@ -541,6 +545,10 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         }
         if (!isLiveTv && currentMediaSource != null) {
             internalOptions.setMediaSourceId(currentMediaSource.getId());
+
+            // The server remembers the tracks of what has been played before
+            boolean isPlayedBefore = mSeekPosition > 0 || (item.getUserData() != null && item.getUserData().getLastPlayedDate() != null);
+            if (!isPlayedBefore) TrackLanguages.getInstance().choose(internalOptions, currentMediaSource);
         }
         DeviceProfile internalProfile = DeviceProfileKt.createDeviceProfile(
                 mFragment.getContext(),
@@ -805,15 +813,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             return;
         }
 
-        String lastAudioIsoCode = videoQueueManager.getValue().getLastPlayedAudioLanguageIsoCode();
-        String currentAudioIsoCode = currentMediaSource.getMediaStreams().get(index).getLanguage();
-
-        if (currentAudioIsoCode != null
-                && (lastAudioIsoCode == null || !lastAudioIsoCode.equals(currentAudioIsoCode))) {
-            videoQueueManager.getValue().setLastPlayedAudioLanguageIsoCode(
-                    currentAudioIsoCode
-            );
-        }
+        videoQueueManager.getValue().setLastPlayedAudioLanguageIsoCode(TrackLanguages.getInstance().languageToKeep(currentMediaSource, index));
 
         int currAudioIndex = getAudioStreamIndex();
         Timber.i("trying to switch audio stream from %s to %s", currAudioIndex, index);
