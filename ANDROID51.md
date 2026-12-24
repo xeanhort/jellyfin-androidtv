@@ -23,6 +23,8 @@ official version: please don't report its problems to the Jellyfin project.
 ## Moving to a new version
 
 1. Merge its tag and change `jellyfin.version` in `gradle.properties`.
+   Keep `.github/workflows` equal to the one in the main branch (`git checkout master -- .github/workflows`): without
+   the `workflow` permission, GitHub only takes build files that are already in another branch.
 2. Build it. If a library has a new `minSdk` the build says which: add it to `tools:overrideLibrary` in the manifest.
 3. `python3 android51/missing.py app.apk $ANDROID_HOME/platforms/android-37.0/data/api-versions.xml 22 23` lists what is
    left of Android 6. In 0.20.3 there are 26 uses: some check the version, others are only for much newer versions, and
