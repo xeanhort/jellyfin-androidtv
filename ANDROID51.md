@@ -14,6 +14,11 @@ official version: please don't report its problems to the Jellyfin project.
 - **Dolby sound sent to the television without decoding:** Android 5 plays on while it is paused, starts counting from zero
   again after that and gives wrong times. Media3 1.8.0 worked around it, 1.11.2 no longer does: `DolbyTrack` does it now.
   As it takes no sound until it plays, the player no longer waits for that to start (`soundReady`).
+- **Dolby Digital Plus (E-AC3) of one or two channels:** the app decodes it itself, with FFmpeg (`SoundRenderersFactory`). Some devices with
+  Android 5.1 stayed on the first picture if it was sent to the television, or to their own decoder. With more channels nothing changes.
+- **Comparing two ways of playing a video:** with the tag `stats` in the server, the app shows how much work it is for the device while it
+  plays (processors, dropped frames, sound cuts, freezes) next to the ones measured before, and sends a report to the logs of the server at
+  the end (`PlaybackStats`). With the tag `device-sound`, the app doesn't decode the sound of the point above.
 - **Decoders:** what Media3 only does on Android 6 because of its faulty decoders is done on Android 5.1 too.
 - **Speed:** up to Android 9, Compose multiplies two whole matrices for each parent of each of its views on every frame.
   In a grid, with a view per card, that was most of the work of the main thread. Now it adds the positions up, and the
@@ -38,7 +43,7 @@ official version: please don't report its problems to the Jellyfin project.
 - **Next episode:** the language of the sound, and having no subtitles, only go on in it if they were chosen by hand. In the official
   app they always do, also in the next film, so an episode without subtitles took the forced ones away from the one after it.
 - **Name:** `org.jellyfin.androidtv.compat51`, "Jellyfin 0.20", to have it next to the official app.
-- **Number of the build:** `jellyfin.revision`, at the end of the version ("0.20.3-4"), to know which one a device has.
+- **Number of the build:** `jellyfin.revision`, at the end of the version ("0.20.3-5"), to know which one a device has.
 
 ## Building
 

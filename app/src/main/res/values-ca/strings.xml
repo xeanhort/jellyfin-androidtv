@@ -713,4 +713,14 @@
     <string name="lbl_3d">3D</string>
     <string name="tv_provider_enabled">Integra amb la pantalla d\'inici d\'Android TV</string>
     <string name="tv_provider_enabled_description">Mostra els canals i les recomanacions de Jellyfin a la pantalla d\'inici d\'Android TV</string>
+    <string name="playback_stats_app">So: %1$s, el descodifica l\'app</string>
+    <string name="playback_stats_device">So: %1$s, el descodifica l\'aparell</string>
+    <string name="playback_stats_television">So: %1$s, el descodifica la tele</string>
+    <string name="playback_stats_soon">Processador: es mesurarà d\'aquí a %1$d s</string>
+    <string name="playback_stats_processor">Processador: %1$.1f %% (mitjana: %2$.1f %%)</string>
+    <string name="playback_stats_frames">Fotogrames perduts: %1$d de %2$d</string>
+    <string name="playback_stats_cuts">Talls de so: %1$d · Aturat: %2$d s</string>
+    <string name="playback_stats_summary">Abans, %1$s: %2$.1f %%, %3$d fotogrames, %4$d talls, %5$d s aturat</string>
+    <string name="playback_stats_going">%1$d s de %2$d</string>
+    <string name="playback_stats_enough">%1$d s: ja n\'hi ha prou, ja pots sortir</string>
 </resources>

@@ -52,6 +52,7 @@ import org.jellyfin.androidtv.preference.UserPreferences;
 import org.jellyfin.androidtv.preference.constant.BufferLength;
 import org.jellyfin.androidtv.preference.constant.ZoomMode;
 import org.jellyfin.sdk.api.client.ApiClient;
+import org.jellyfin.sdk.model.api.BaseItemDto;
 import org.jellyfin.sdk.model.api.MediaStream;
 import org.jellyfin.sdk.model.api.MediaStreamType;
 import org.jellyfin.sdk.model.api.SubtitleDeliveryMethod;
@@ -83,6 +84,8 @@ public class VideoManager {
     public ExoPlayer mExoPlayer;
     private PlayerView mExoPlayerView;
     private Handler mHandler = new Handler();
+    private SoundRenderersFactory mRenderersFactory;
+    private PlaybackStats mStats;
 
     private long mMetaDuration = -1;
     private long lastExoPlayerPosition = -1;
@@ -218,9 +221,9 @@ public class VideoManager {
      */
     private ExoPlayer.Builder configureExoplayerBuilder(Context context, AssHandler assHandler) {
         ExoPlayer.Builder exoPlayerBuilder = new ExoPlayer.Builder(context);
-        DefaultRenderersFactory defaultRendererFactory = new DefaultRenderersFactory(context);
-        defaultRendererFactory.setEnableDecoderFallback(true);
-        defaultRendererFactory.setExtensionRendererMode(determineExoPlayerExtensionRendererMode());
+        mRenderersFactory = new SoundRenderersFactory(context);
+        mRenderersFactory.setEnableDecoderFallback(true);
+        mRenderersFactory.setExtensionRendererMode(determineExoPlayerExtensionRendererMode());
 
         DefaultTrackSelector trackSelector = new DefaultTrackSelector(context);
         trackSelector.setParameters(trackSelector.buildUponParameters()
@@ -243,9 +246,9 @@ public class VideoManager {
             DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory);
             mediaSourceFactory.setSubtitleParserFactory(assSubtitleParserFactory);
             exoPlayerBuilder.setMediaSourceFactory(mediaSourceFactory);
-            exoPlayerBuilder.setRenderersFactory(new AssRenderersFactory(assHandler, defaultRendererFactory));
+            exoPlayerBuilder.setRenderersFactory(new AssRenderersFactory(assHandler, mRenderersFactory));
         } else {
-            exoPlayerBuilder.setRenderersFactory(defaultRendererFactory);
+            exoPlayerBuilder.setRenderersFactory(mRenderersFactory);
             exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory));
         }
 
@@ -349,6 +352,8 @@ public class VideoManager {
     }
 
     public void stopPlayback() {
+        finishStats();
+
         if (mExoPlayer != null) {
             mExoPlayer.stop();
 
@@ -386,13 +391,24 @@ public class VideoManager {
         return flags;
     }
 
-    public void setMediaStreamInfo(ApiClient api, StreamInfo streamInfo) {
+    private void finishStats() {
+        if (mStats != null) mStats.finish();
+        mStats = null;
+    }
+
+    public void setMediaStreamInfo(ApiClient api, @Nullable BaseItemDto item, StreamInfo streamInfo) {
         String path = streamInfo.getMediaUrl();
         if (path == null) {
             Timber.w("Video path is null cannot continue");
             return;
         }
         Timber.i("Video path set to: %s", path);
+
+        // To compare ways of playing the same video
+        List<String> tags = item == null || item.getTags() == null ? Collections.emptyList() : item.getTags();
+        mRenderersFactory.setDecodeSmallEac3(!tags.contains("device-sound"));
+        finishStats();
+        if (tags.contains(PlaybackStats.TAG)) mStats = new PlaybackStats(mExoPlayer, mExoPlayerView, api, item);
 
         try {
             // Add external subtitles

@@ -703,4 +703,14 @@
     <string name="truehd">TrueHD</string>
     <string name="eac3_atmos">DD+ Atmos</string>
     <string name="truehd_atmos">TrueHD Atmos</string>
+    <string name="playback_stats_app">Sound: %1$s, decoded by the app</string>
+    <string name="playback_stats_device">Sound: %1$s, decoded by the device</string>
+    <string name="playback_stats_television">Sound: %1$s, decoded by the television</string>
+    <string name="playback_stats_soon">Processors: measuring in %1$d s</string>
+    <string name="playback_stats_processor">Processors: %1$.1f%% (average: %2$.1f%%)</string>
+    <string name="playback_stats_frames">Dropped frames: %1$d of %2$d</string>
+    <string name="playback_stats_cuts">Sound cuts: %1$d · Stopped: %2$d s</string>
+    <string name="playback_stats_summary">Before, %1$s: %2$.1f%%, %3$d frames, %4$d cuts, %5$d s stopped</string>
+    <string name="playback_stats_going">%1$d s of %2$d</string>
+    <string name="playback_stats_enough">%1$d s: that is enough, you can leave now</string>
 </resources>

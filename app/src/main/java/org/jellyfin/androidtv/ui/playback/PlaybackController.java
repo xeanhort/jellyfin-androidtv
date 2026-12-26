@@ -705,7 +705,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         if (mFragment != null) mFragment.updateDisplay();
 
         if (mVideoManager != null) {
-            mVideoManager.setMediaStreamInfo(api.getValue(), response);
+            mVideoManager.setMediaStreamInfo(api.getValue(), item, response);
         }
 
         PlaybackControllerHelperKt.applyMediaSegments(this, item, () -> {
@@ -1032,7 +1032,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
                     updateBurningSubs(response);
 
                     if (mVideoManager != null) {
-                        mVideoManager.setMediaStreamInfo(api.getValue(), response);
+                        mVideoManager.setMediaStreamInfo(api.getValue(), getCurrentlyPlayingItem(), response);
                         mVideoManager.start();
                     }
                 }
